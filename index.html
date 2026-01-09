@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Mega Arduino Atölye Seti</title>
+    <style>
+        /* GENEL SAYFA AYARLARI */
+        body {
+            background-color: #2c3e50;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            color: white;
+            overflow: hidden; /* Sayfa kaydırma çubuğunu gizler */
+        }
+
+        /* ANA İSKELET (SOL VE SAĞ PANEL) */
+        .ana-kapsayici {
+            display: flex;
+            height: 100vh;
+            width: 100%;
+        }
+
+        /* --- SOL PANEL (ENVANTER) --- */
+        #sol-panel {
+            width: 300px;
+            background-color: #22313f;
+            border-right: 3px solid #1a252f;
+            padding: 20px;
+            overflow-y: auto; /* Çok parça olursa aşağı kaydırılabilsin */
+            box-shadow: 5px 0 15px rgba(0,0,0,0.3);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        #sol-panel h3 {
+            border-bottom: 2px solid #f1c40f;
+            padding-bottom: 10px;
+            margin-top: 0;
+            color: #f1c40f;
+            text-align: center;
+        }
+
+        /* Envantere eklenen küçük kutucuklar */
+        .envanter-ogesi {
+            background: rgba(255,255,255,0.1);
+            border-radius: 8px;
+            padding: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: soldanGelis 0.5s;
+            border: 1px solid #555;
+            transition: background 0.2s;
+        }
+        
+        .envanter-ogesi:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        @keyframes soldanGelis {
+            from { transform: translateX(-50px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .envanter-ogesi img {
+            width: 35px;
+            height: 35px;
+            object-fit: contain;
+            background: white;
+            border-radius: 50%;
+            padding: 2px;
+        }
+
+        .envanter-ogesi span {
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        /* --- SAĞ PANEL (OYUN ALANI) --- */
+        #sag-panel {
+            flex: 1; /* Kalan tüm alanı kapla */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            background: radial-gradient(circle, #34495e 0%, #2c3e50 100%);
+        }
+
+        h1 { text-shadow: 2px 2px 5px black; margin-bottom: 20px; }
+
+        /* ORGANIZER KUTUSU */
+        #organizer-kutusu {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr); /* 5 Sütunlu */
+            gap: 10px;
+            background: #2c3e50;
+            padding: 15px;
+            border-radius: 15px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.6);
+            border: 5px solid #34495e;
+            max-height: 80vh; /* Ekrandan taşarsa içten kaydır */
+            overflow-y: auto;
+            scrollbar-width: thin; /* İnce kaydırma çubuğu */
+            scrollbar-color: #f1c40f #2c3e50;
+        }
+
+        .bolme {
+            width: 70px;
+            height: 70px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid #7f8c8d;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 1.2em;
+            color: rgba(255,255,255,0.5);
+            font-weight: bold;
+        }
+
+        .bolme:hover {
+            background: rgba(255, 255, 255, 0.3);
+            border-color: #f1c40f;
+            transform: scale(1.1);
+            z-index: 10;
+        }
+
+        .bolme-acik {
+            border-color: #27ae60; /* Açılmış bölme yeşil olsun */
+            background: rgba(39, 174, 96, 0.3);
+            color: #2ecc71;
+        }
+
+        /* ÜRÜN VE POŞET SAHNESİ */
+        #urun-sahnesi {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            animation: sahneGel 0.4s;
+        }
+
+        @keyframes sahneGel {
+            from { transform: scale(0.9); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .paket-alani {
+            position: relative;
+            width: 350px;
+            height: 450px;
+            background: #ecf0f1;
+            border-radius: 20px;
+            box-shadow: 0 0 50px rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border: 4px solid #bdc3c7;
+        }
+
+        .poset {
+            position: absolute;
+            z-index: 10;
+            width: 100%;
+            height: 100%;
+            background: rgba(255,255,255,0.96);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .poset img { width: 180px; opacity: 0.85; transition: transform 0.2s; }
+        .poset:hover img { transform: rotate(5deg) scale(1.05); }
+        
+        .poset-yirtildi { animation: yirtilma 0.6s forwards; }
+
+        @keyframes yirtilma {
+            0% { transform: scale(1); }
+            40% { transform: scale(1.1) rotate(-5deg); background: rgba(255,255,255,0.8); }
+            100% { transform: scale(2); opacity: 0; visibility: hidden; }
+        }
+
+        .icerik {
+            text-align: center;
+            padding: 20px;
+            opacity: 0;
+            transition: opacity 1s;
+            color: #333;
+            width: 100%;
+        }
+        
+        .icerik img {
+            width: 90%;
+            max-height: 220px;
+            object-fit: contain;
+            margin-bottom: 15px;
+            filter: drop-shadow(0 10px 15px rgba(0,0,0,0.2));
+        }
+
+        .gorunur { opacity: 1 !important; }
+
+        .geri-btn {
+            margin-top: 25px;
+            padding: 12px 30px;
+            background: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(231, 76, 60, 0.4);
+            transition: transform 0.2s;
+        }
+        .geri-btn:hover { background: #c0392b; transform: translateY(-3px); }
+
+    </style>
+</head>
+<body>
+
+<!-- SES EFEKTİ -->
+<audio id="ses-efekti" src="poset_sesi.mp3"></audio>
+
+<div class="ana-kapsayici">
+    
+    <!-- SOL TARAFTAKİ LİSTE (ENVANTER) -->
+    <div id="sol-panel">
+        <h3>Toplanan Parçalar</h3>
+        <div id="envanter-listesi">
+            <div style="font-size:12px; color:#aaa; text-align:center; margin-top:20px;" id="bos-mesaji">
+                Henüz parça açılmadı... <br> Kutudan bir bölme seç!
+            </div>
+        </div>
+    </div>
+
+    <!-- SAĞ TARAFTAKİ OYUN ALANI -->
+    <div id="sag-panel">
+        
+        <h1 id="baslik">Mega Arduino Seti</h1>
+
+        <!-- 1. BÖLÜM: KUTULAR (GRID) -->
+        <div id="organizer-kutusu">
+            <!-- JavaScript ile de yapılabilirdi ama senin için açık yazıyorum -->
+            <div id="bolme-1" class="bolme" onclick="bolmeAc(1)">1</div>
+            <div id="bolme-2" class="bolme" onclick="bolmeAc(2)">2</div>
+            <div id="bolme-3" class="bolme" onclick="bolmeAc(3)">3</div>
+            <div id="bolme-4" class="bolme" onclick="bolmeAc(4)">4</div>
+            <div id="bolme-5" class="bolme" onclick="bolmeAc(5)">5</div>
+            <div id="bolme-6" class="bolme" onclick="bolmeAc(6)">6</div>
+            <div id="bolme-7" class="bolme" onclick="bolmeAc(7)">7</div>
+            <div id="bolme-8" class="bolme" onclick="bolmeAc(8)">8</div>
+            <div id="bolme-9" class="bolme" onclick="bolmeAc(9)">9</div>
+            <div id="bolme-10" class="bolme" onclick="bolmeAc(10)">10</div>
+            <div id="bolme-11" class="bolme" onclick="bolmeAc(11)">11</div>
+            <div id="bolme-12" class="bolme" onclick="bolmeAc(12)">12</div>
+            <div id="bolme-13" class="bolme" onclick="bolmeAc(13)">13</div>
+            <div id="bolme-14" class="bolme" onclick="bolmeAc(14)">14</div>
+            <div id="bolme-15" class="bolme" onclick="bolmeAc(15)">15</div>
+            <div id="bolme-16" class="bolme" onclick="bolmeAc(16)">16</div>
+            <div id="bolme-17" class="bolme" onclick="bolmeAc(17)">17</div>
+            <div id="bolme-18" class="bolme" onclick="bolmeAc(18)">18</div>
+            <div id="bolme-19" class="bolme" onclick="bolmeAc(19)">19</div>
+            <div id="bolme-20" class="bolme" onclick="bolmeAc(20)">20</div>
+            <div id="bolme-21" class="bolme" onclick="bolmeAc(21)">21</div>
+            <div id="bolme-22" class="bolme" onclick="bolmeAc(22)">22</div>
+            <div id="bolme-23" class="bolme" onclick="bolmeAc(23)">23</div>
+            <div id="bolme-24" class="bolme" onclick="bolmeAc(24)">24</div>
+            <div id="bolme-25" class="bolme" onclick="bolmeAc(25)">25</div>
+            <div id="bolme-26" class="bolme" onclick="bolmeAc(26)">26</div>
+            <div id="bolme-27" class="bolme" onclick="bolmeAc(27)">27</div>
+            <div id="bolme-28" class="bolme" onclick="bolmeAc(28)">28</div>
+            <div id="bolme-29" class="bolme" onclick="bolmeAc(29)">29</div>
+            <div id="bolme-30" class="bolme" onclick="bolmeAc(30)">30</div>
+            <div id="bolme-31" class="bolme" onclick="bolmeAc(31)">31</div>
+            <div id="bolme-32" class="bolme" onclick="bolmeAc(32)">32</div>
+            <div id="bolme-33" class="bolme" onclick="bolmeAc(33)">33</div>
+            <div id="bolme-34" class="bolme" onclick="bolmeAc(34)">34</div>
+            <div id="bolme-35" class="bolme" onclick="bolmeAc(35)">35</div>
+            <div id="bolme-36" class="bolme" onclick="bolmeAc(36)">36</div>
+            <div id="bolme-37" class="bolme" onclick="bolmeAc(37)">37</div>
+            <div id="bolme-38" class="bolme" onclick="bolmeAc(38)">38</div>
+            <div id="bolme-39" class="bolme" onclick="bolmeAc(39)">39</div>
+            <div id="bolme-40" class="bolme" onclick="bolmeAc(40)">40</div>
+            <div id="bolme-41" class="bolme" onclick="bolmeAc(41)">41</div>
+            <div id="bolme-42" class="bolme" onclick="bolmeAc(42)">42</div>
+            <div id="bolme-43" class="bolme" onclick="bolmeAc(43)">43</div>
+            <div id="bolme-44" class="bolme" onclick="bolmeAc(44)">44</div>
+            <div id="bolme-45" class="bolme" onclick="bolmeAc(45)">45</div>
+            <div id="bolme-46" class="bolme" onclick="bolmeAc(46)">46</div>
+            <div id="bolme-47" class="bolme" onclick="bolmeAc(47)">47</div>
+        </div>
+
+        <!-- 2. BÖLÜM: AÇILIM SAHNESİ -->
+        <div id="urun-sahnesi">
+            <div class="paket-alani">
+                
+                <!-- Poşet -->
+                <div id="aktif-poset" class="poset" onclick="posetiAc()">
+                    <img src="poset_resmi.png" alt="Poşet">
+                    <p style="color:#7f8c8d; font-weight:bold; margin-top:10px;">AÇMAK İÇİN TIKLA</p>
+                </div>
+
+                <!-- Ürün -->
+                <div id="aktif-icerik" class="icerik">
+                    <img id="urun-resmi" src="" alt="">
+                    <h2 id="urun-basligi" style="color:#e74c3c; font-size:1.5em; margin:10px 0;"></h2>
+                    <p id="urun-aciklamasi" style="font-size:0.95em; line-height:1.5;"></p>
+                </div>
+
+            </div>
+            <button class="geri-btn" onclick="kutuyaDon()">Kutuyu Kapat</button>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    // --- 47 PARÇALIK VERİTABANI ---
+    const urunler = {
+        1: { resim: "arduino_uno.jpg", baslik: "Arduino Uno", aciklama: "Mikrodenetleyici kartı. Projenin beynidir." },
+        2: { resim: "jumper.jpg", baslik: "Jumper Kablo", aciklama: "Devre elemanlarını bağlayan kablolardır." },
+        3: { resim: "breadboard.jpg", baslik: "Breadboard", aciklama: "Lehim yapmadan devre kurma tahtası." },
+        4: { resim: "led.jpg", baslik: "LED Diyot", aciklama: "Elektrik enerjisini ışığa çevirir." },
+        5: { resim: "direnc.jpg", baslik: "Direnç", aciklama: "Akımı sınırlayarak parçaları korur." },
+        6: { resim: "usb.jpg", baslik: "USB Kablo", aciklama: "Bilgisayardan kod yüklemeyi sağlar." },
+        7: { resim: "buzzer.jpg", baslik: "Buzzer", aciklama: "Ses ve uyarı sinyali çıkarmaya yarar." },
+        8: { resim: "buton.jpg", baslik: "Push Buton", aciklama: "Basıldığında devreyi tamamlayan anahtar." },
+        9: { resim: "potansiyometre.jpg", baslik: "Potansiyometre", aciklama: "Direnci elle ayarlanabilen devre elemanı." },
+        10: { resim: "mesafe_sensoru.jpg", baslik: "Mesafe Sensörü", aciklama: "Ses dalgaları ile uzaklığı ölçer (HC-SR04)." },
+        11: { resim: "servo.jpg", baslik: "Servo Motor", aciklama: "Belirli açılarda dönebilen motor." },
+        12: { resim: "pil_yuvasi.jpg", baslik: "9V Pil Başlığı", aciklama: "Arduino'ya harici güç kaynağı bağlar." },
+        13: { resim: "esp32_cam.jpg", baslik: "ESP32-CAM", aciklama: "Kameralı, Wi-Fi ve Bluetooth özellikli kart." },
+        14: { resim: "rtc_modul.jpg", baslik: "DS1302 RTC", aciklama: "Gerçek zamanlı saat modülü." },
+        15: { resim: "ses_sensoru.jpg", baslik: "Ses Sensörü", aciklama: "Ortamdaki ses seviyesini algılayan mikrofon." },
+        16: { resim: "dtmf_modul.jpg", baslik: "MT8870 DTMF", aciklama: "Telefon tuş seslerini çözen modül." },
+        17: { resim: "24v_role.jpg", baslik: "24V Röle Kartı", aciklama: "Yüksek voltajlı cihazları anahtarlar." },
+        18: { resim: "nem_kontrol.jpg", baslik: "XH-M215 Nem Kontrol", aciklama: "Toprak nemine göre röle tetikler." },
+        19: { resim: "gunes_paneli.jpg", baslik: "Güneş Paneli", aciklama: "2V 0.07W mini enerji kaynağı." },
+        20: { resim: "lehim_seti.jpg", baslik: "Lehim Seti", aciklama: "Kalem havya, tel ve sökme pompası." },
+        21: { resim: "rfid_kit.jpg", baslik: "RC522 RFID Kit", aciklama: "NFC ve kartlı geçiş sistemi kiti." },
+        22: { resim: "hc06_bluetooth.jpg", baslik: "HC06 Bluetooth", aciklama: "Kablosuz haberleşme modülü." },
+        23: { resim: "makaron.jpg", baslik: "Makaron Seti", aciklama: "Isıyla daralan kablo izolatörü." },
+        24: { resim: "keypad.jpg", baslik: "4x3 Keypad", aciklama: "Şifre girişi için tuş takımı." },
+        25: { resim: "pir_sensor.jpg", baslik: "HC-SR501 PIR", aciklama: "Hareket algılama sensörü." },
+        26: { resim: "ates_sensoru.jpg", baslik: "Ateş Sensörü", aciklama: "Alevi ve ateşi algılayan sensör." },
+        27: { resim: "yagmur_sensoru.jpg", baslik: "Yağmur Sensörü", aciklama: "Yağmur yağdığını tespit eden plaka." },
+        28: { resim: "joystick.jpg", baslik: "Joystick Shield", aciklama: "Arduino uyumlu oyun kontrol kolu." },
+        29: { resim: "lcd_ekran.jpg", baslik: "16x2 LCD (I2C)", aciklama: "Yazı yazdırılabilen dijital ekran." },
+        30: { resim: "touch_pad.jpg", baslik: "TP229 Touchpad", aciklama: "16 kanallı dokunmatik tuş takımı." },
+        31: { resim: "tact_buton.jpg", baslik: "4 Pin Tact Buton", aciklama: "6x6x9mm boyutunda bas-bırak buton." },
+        32: { resim: "transistor.jpg", baslik: "Transistör", aciklama: "Akım yükseltme ve anahtarlama elemanı." },
+        33: { resim: "kondansator.jpg", baslik: "Kondansatör", aciklama: "Elektrik yükü depolayan eleman." },
+        34: { resim: "l293d.jpg", baslik: "L293D Sürücü", aciklama: "Motor sürücü entegresi." },
+        35: { resim: "dip_switch.jpg", baslik: "2 Pin Dip Switch", aciklama: "Devre üzeri mini anahtar." },
+        36: { resim: "regulator.jpg", baslik: "78L05 Regülatör", aciklama: "Voltajı 5V'a sabitleyen parça." },
+        37: { resim: "krokodil.jpg", baslik: "Krokodil Kablo", aciklama: "Kıskaçlı test kablosu." },
+        38: { resim: "sigorta.jpg", baslik: "Cam Sigorta 7A", aciklama: "Devreyi yüksek akımdan korur." },
+        39: { resim: "kalici_buton.jpg", baslik: "Kalıcı Buton", aciklama: "Basıldığında açık/kapalı kalan switch." },
+        40: { resim: "su_pompasi.jpg", baslik: "Mini Su Pompası", aciklama: "3V-6V dalgıç tipi su motoru." },
+        41: { resim: "l298n.jpg", baslik: "L298N Sürücü", aciklama: "Çift motor sürücü kartı." },
+        42: { resim: "reduktorlu_motor.jpg", baslik: "Redüktörlü Motor", aciklama: "6V 250 RPM güçlü motor." },
+        43: { resim: "piezo_buzzer.jpg", baslik: "Piezo Buzzer", aciklama: "Titreşimle ses çıkaran parça." },
+        44: { resim: "gaz_sensoru.jpg", baslik: "MQ-4 Gaz Sensörü", aciklama: "Doğalgaz ve Metan kaçağı algılar." },
+        45: { resim: "cizgi_sensoru.jpg", baslik: "Çizgi Sensörü", aciklama: "Çizgi izleyen robot sensör seti." },
+        46: { resim: "multimetre.jpg", baslik: "DT-830D Multimetre", aciklama: "Voltaj ve akım ölçü aleti." },
+        47: { resim: "kumpas.jpg", baslik: "Dijital Kumpas", aciklama: "Hassas uzunluk ölçüm aleti." }
+    };
+
+    let suankiBolmeId = 0;
+    let toplananUrunler = []; // Envanter takibi
+
+    // --- BÖLME AÇMA İŞLEMİ ---
+    function bolmeAc(id) {
+        suankiBolmeId = id;
+        
+        // Kutuyu gizle, sahneyi getir
+        document.getElementById("organizer-kutusu").style.display = "none";
+        document.getElementById("baslik").style.display = "none";
+        document.getElementById("urun-sahnesi").style.display = "flex";
+
+        // Verileri Yükle
+        const veri = urunler[id];
+        if(veri) {
+            document.getElementById("urun-resmi").src = veri.resim;
+            document.getElementById("urun-basligi").innerText = veri.baslik;
+            document.getElementById("urun-aciklamasi").innerText = veri.aciklama;
+        } else {
+            // Hata olursa veya boşsa
+            document.getElementById("urun-basligi").innerText = "Bilinmeyen Parça";
+            document.getElementById("urun-aciklamasi").innerText = "";
+        }
+
+        // Poşeti Sıfırla
+        const poset = document.getElementById("aktif-poset");
+        poset.classList.remove("poset-yirtildi");
+        poset.style.display = "flex";
+        document.getElementById("aktif-icerik").classList.remove("gorunur");
+    }
+
+    // --- POŞETİ AÇMA İŞLEMİ ---
+    function posetiAc() {
+        // Ses Çal
+        const ses = document.getElementById("ses-efekti");
+        if(ses) { 
+            ses.currentTime = 0; 
+            ses.play().catch(e => console.log("Ses oynatılamadı (Tarayıcı izni gerekebilir)")); 
+        }
+
+        // Efekti Başlat
+        document.getElementById("aktif-poset").classList.add("poset-yirtildi");
+
+        // Ürünü Göster ve Envantere Ekle
+        setTimeout(() => {
+            document.getElementById("aktif-icerik").classList.add("gorunur");
+            envantereEkle(suankiBolmeId);
+        }, 300);
+    }
+
+    // --- ENVANTERE EKLEME İŞLEMİ ---
+    function envantereEkle(id) {
+        // Eğer zaten açılmışsa tekrar listeye ekleme
+        if(toplananUrunler.includes(id)) return;
+
+        toplananUrunler.push(id);
+
+        // "Boş" mesajını gizle
+        const bosMesaj = document.getElementById("bos-mesaji");
+        if(bosMesaj) bosMesaj.style.display = "none";
+
+        // Listeye Ekle
+        const veri = urunler[id];
+        const listeAlani = document.getElementById("envanter-listesi");
+        const yeniOge = document.createElement("div");
+        yeniOge.className = "envanter-ogesi";
+        yeniOge.innerHTML = `
+            <img src="${veri.resim}" alt="${veri.baslik}">
+            <span>${veri.baslik}</span>
+        `;
+        listeAlani.appendChild(yeniOge);
+
+        // Kutuyu "Açıldı" olarak işaretle (Yeşil yap)
+        const bolmeDiv = document.getElementById("bolme-" + id);
+        if(bolmeDiv) bolmeDiv.classList.add("bolme-acik");
+    }
+
+    // --- GERİ DÖNME İŞLEMİ ---
+    function kutuyaDon() {
+        document.getElementById("urun-sahnesi").style.display = "none";
+        document.getElementById("organizer-kutusu").style.display = "grid";
+        document.getElementById("baslik").style.display = "block";
+    }
+</script>
+
+</body>
+</html>
+```*_
